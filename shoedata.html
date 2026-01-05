@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ShoeSphere | Pro Intelligent Database</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;700;800&family=Playfair+Display:ital,wght@0,700;1,700&family=Roboto+Mono&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-bg: #ffffff;
+            --text-main: #1a1a1a;
+            --border-color: #e0e0e0;
+            --nav-active: #000000;
+        }
+
+        body { font-family: 'Inter', sans-serif; margin: 0; background: var(--primary-bg); color: var(--text-main); }
+        
+        /* Persistent Navigation */
+        nav { display: flex; justify-content: center; gap: 3rem; background: #fff; border-bottom: 2px solid var(--border-color); padding: 1.2rem; position: sticky; top: 0; z-index: 1000; }
+        .nav-btn { background: none; border: none; padding: 0.5rem 0; cursor: pointer; font-size: 1rem; font-weight: 700; color: #888; transition: 0.3s; border-bottom: 3px solid transparent; text-transform: uppercase; }
+        .nav-btn.active { color: #000; border-bottom: 3px solid var(--nav-active); }
+
+        .container { max-width: 1400px; margin: 2rem auto; padding: 0 2rem; }
+        .hidden { display: none; }
+
+        /* Directory Grid */
+        .sub-nav { display: flex; justify-content: center; flex-wrap: wrap; gap: 10px; margin: 30px 0; }
+        .sub-btn { background: #fff; border: 1px solid #ccc; padding: 8px 15px; border-radius: 4px; cursor: pointer; font-size: 0.85rem; transition: 0.2s; }
+        .sub-btn.active { background: #000; color: #fff; border-color: #000; font-weight: bold; }
+
+        .brand-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 15px; }
+        .brand-card { border: 1px solid #eee; padding: 25px 15px; text-align: center; cursor: pointer; transition: 0.2s; background: #fdfdfd; }
+        .brand-card:hover { border-color: #000; transform: translateY(-3px); box-shadow: 0 4px 12px rgba(0,0,0,0.05); }
+        .brand-card h3 { margin: 0; font-size: 1rem; text-transform: uppercase; letter-spacing: 1px; }
+
+        /* --- THE PORTAL (Modal) --- */
+        #brand-view { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: 2000; overflow-y: auto; display: none; }
+        .close-btn { position: fixed; top: 30px; right: 40px; font-size: 3rem; cursor: pointer; z-index: 2001; }
+        .brand-content { padding: 80px 10%; min-height: 100vh; font-size: 1.3rem; }
+        .brand-header { text-align: center; margin-bottom: 80px; }
+        .brand-header h1 { font-size: 5rem; margin: 0; text-transform: uppercase; font-weight: 800; letter-spacing: -2px; }
+        
+        .info-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 80px; border-top: 1px solid rgba(128,128,128,0.2); padding-top: 50px; }
+        .info-lhs { text-align: left; }
+        .info-rhs { text-align: right; }
+        .info-grid h3 { text-transform: uppercase; font-size: 0.9rem; opacity: 0.7; margin-bottom: 5px; font-weight: 800; }
+        .info-grid p { margin-top: 0; font-weight: 400; }
+
+        .visit-site { text-align: center; margin-top: 100px; padding-bottom: 100px; }
+        .visit-site h2 { font-size: 2rem; }
+        .visit-site h2 a { text-decoration: none; color: inherit; border-bottom: 4px solid; padding-bottom: 10px; }
+
+        /* --- THEMES --- */
+        .theme-allbirds { background: #0F52BA !important; color: #fff !important; } /* Sapphire */
+        .theme-asics { background: #003399 !important; color: #ffffff !important; border-bottom: 20px solid #fff; }
+        .theme-balenciaga { background: #555555 !important; color: #ffffff !important; border-left: 20px solid #000; border-right: 20px solid #3d2b1f; } /* Black, White, Grey, Brown */
+        .theme-campus { background: #F0F0F0 !important; color: #171717 !important; border-top: 25px solid #B61D0F; } /* Tabasco & Neutrals */
+        .theme-louboutin { background: #ffffff !important; color: #BA0C2F !important; }
+        .theme-gucci { background: #F5F5DC !important; color: #006400 !important; font-family: 'Playfair Display', serif !important; border-top: 15px solid #006400; border-bottom: 15px solid #B22222; } /* GRG Web Stripe */
+        .theme-jimmychoo { background: #FAF9F6 !important; color: #C5B358 !important; border-left: 5px solid #D4AF37; } /* Timeless Neutrals */
+        .theme-hoka { background: #0076CE !important; color: #ffffff !important; }
+        .theme-saucony { background: #f4f4f4 !important; color: #BA0C2F !important; border-right: 15px solid #808080; }
+        .theme-salomon { background: #000 !important; color: #fff !important; border-top: 10px solid #BA0C2F; border-bottom: 10px solid #fff; }
+        .theme-nike { background: #000 !important; color: #fff !important; }
+        .theme-adidas { background: #fff !important; color: #000 !important; }
+        .theme-newbalance { background: #fff !important; color: #008080 !important; border-right: 20px solid #FFD700; border-left: 20px solid #E2231A; }
+        .theme-baccabucci { background: linear-gradient(135deg, #FF0080, #7928CA, #FF8A00); color: #fff !important; }
+        .theme-white { background: #fff !important; color: #000 !important; }
+
+        /* Compare & Review UI */
+        .compare-ui { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+        .compare-box { background: #f9f9f9; padding: 25px; border: 1px solid #eee; }
+        .compare-table { width: 100%; border-collapse: collapse; margin-top: 30px; }
+        .compare-table th, .compare-table td { border: 1px solid #ddd; padding: 15px; text-align: left; font-size: 0.95rem; }
+        .compare-table th { background: #f0f0f0; width: 30%; }
+
+        .review-scroll { height: 400px; overflow-y: auto; border: 1px solid #ddd; padding: 15px; background: #fff; }
+        .google-rev { border-bottom: 1px solid #eee; padding: 15px 0; }
+        .stars { color: #f4b400; }
+        .notes-area { width: 100%; height: 150px; margin-top: 20px; padding: 20px; border: 1px solid #ccc; font-family: inherit; font-size: 1rem; }
+    </style>
+</head>
+<body>
+
+<nav id="main-nav">
+    <button class="nav-btn active" onclick="switchTab('directory', this)">Directory</button>
+    <button class="nav-btn" onclick="switchTab('compare', this)">Cross Reference</button>
+    <button class="nav-btn" onclick="switchTab('reviews', this)">Reviews</button>
+</nav>
+
+<div class="container">
+    <section id="tab-directory">
+        <h1 style="text-align: center; font-weight: 300; letter-spacing: 5px; text-transform: uppercase;">Global Database</h1>
+        <div class="sub-nav" id="cat-nav">
+            <button class="sub-btn active" onclick="filterBrands('all', this)">All</button>
+            <button class="sub-btn" onclick="filterBrands('Athletic', this)">Athletic/Running</button>
+            <button class="sub-btn" onclick="filterBrands('Luxury', this)">Luxury</button>
+            <button class="sub-btn" onclick="filterBrands('Outdoor', this)">Outdoor</button>
+            <button class="sub-btn" onclick="filterBrands('Everyday', this)">Everyday/Casual</button>
+            <button class="sub-btn" onclick="filterBrands('Homegrown', this)">Homegrown (India)</button>
+        </div>
+        <div class="brand-grid" id="brand-grid"></div>
+    </section>
+
+    <section id="tab-compare" class="hidden">
+        <h2 style="text-align:center">Product Comparison Matrix</h2>
+        <div class="compare-ui">
+            <div class="compare-box">
+                <select id="sel-comp1" onchange="runComparison()"></select>
+                <div id="prev1"><h3>Brand A</h3></div>
+            </div>
+            <div class="compare-box">
+                <select id="sel-comp2" onchange="runComparison()"></select>
+                <div id="prev2"><h3>Brand B</h3></div>
+            </div>
+        </div>
+        <table class="compare-table">
+            <tr><th>Philosophy</th><td id="ph1">-</td><td id="ph2">-</td></tr>
+            <tr><th>Origin</th><td id="or1">-</td><td id="or2">-</td></tr>
+            <tr><th>Price Index</th><td id="pr1">-</td><td id="pr2">-</td></tr>
+            <tr><th>Primary Tech</th><td id="tk1">-</td><td id="tk2">-</td></tr>
+        </table>
+    </section>
+
+    <section id="tab-reviews" class="hidden">
+        <h2 style="text-align:center">Google Reviews Comparison</h2>
+        <div class="compare-ui">
+            <div class="compare-box">
+                <select id="sel-rev1" onchange="loadReviews(1)"></select>
+                <div class="review-scroll" id="rev-list1"></div>
+            </div>
+            <div class="compare-box">
+                <select id="sel-rev2" onchange="loadReviews(2)"></select>
+                <div class="review-scroll" id="rev-list2"></div>
+            </div>
+        </div>
+        <textarea class="notes-area" placeholder="Write factual side-by-side shopping notes here..."></textarea>
+    </section>
+</div>
+
+<div id="brand-view">
+    <span class="close-btn" onclick="closeBrand()">×</span>
+    <div id="brand-portal-content"></div>
+</div>
+
+<script>
+const brands = [
+    { name: "Nike", tagline: "Just Do It.", cat: "Athletic", theme: "theme-nike", philo: "Performance Innovation", price: "₹4,500 - ₹30,000", tech: "Air Zoom, Flyknit", origin: "USA", link: "nike.com" },
+    { name: "Adidas", tagline: "Impossible is Nothing.", cat: "Athletic", theme: "theme-adidas", philo: "Sustainability & Sport", price: "₹3,000 - ₹25,000", tech: "Boost, Lightstrike", origin: "Germany", link: "adidas.co.in" },
+    { name: "Puma", tagline: "Forever Faster.", cat: "Athletic", theme: "theme-nike", philo: "Forever Faster", price: "₹2,500 - ₹20,000", tech: "Nitro Foam", origin: "Germany", link: "puma.com" },
+    { name: "New Balance", tagline: "Fearlessly Independent Since 1906.", cat: "Athletic", theme: "theme-newbalance", philo: "Independence & Quality", price: "₹8,000 - ₹25,000", tech: "Fresh Foam, ENCAP", origin: "USA", link: "newbalance.com" },
+    { name: "ASICS", tagline: "Anima Sana In Corpore Sano.", cat: "Athletic", theme: "theme-asics", philo: "Sound Mind, Sound Body", price: "₹6,000 - ₹18,000", tech: "GEL Tech", origin: "Japan", link: "asics.com" },
+    { name: "Saucony", tagline: "Run for Good.", cat: "Athletic", theme: "theme-saucony", philo: "Runner's Choice", price: "₹7,000 - ₹16,000", tech: "PWRRUN+ Foam", origin: "USA", link: "saucony.com" },
+    { name: "HOKA", tagline: "Fly Human Fly.", cat: "Athletic", theme: "theme-hoka", philo: "Maximalist Performance", price: "₹12,000 - ₹22,000", tech: "Meta-Rocker Geometry", origin: "France/USA", link: "hoka.com" },
+    { name: "Gucci", tagline: "Redefining Luxury.", cat: "Luxury", theme: "theme-gucci", philo: "Eclectic Italian Craft", price: "₹55,000 - ₹1,80,000", tech: "Premium Calf Leather", origin: "Italy", link: "gucci.com" },
+    { name: "Christian Louboutin", tagline: "The Signature Red Sole.", cat: "Luxury", theme: "theme-louboutin", philo: "Iconic Footwear Art", price: "₹75,000 - ₹2,50,000", tech: "Lacquered Red Soles", origin: "France", link: "christianlouboutin.com" },
+    { name: "Balenciaga", tagline: "The Power of Haute Couture.", cat: "Luxury", theme: "theme-balenciaga", philo: "Conceptual Streetwear", price: "₹65,000 - ₹1,20,000", tech: "Oversized Triple S Tech", origin: "France", link: "balenciaga.com" },
+    { name: "Jimmy Choo", tagline: "Confidence and Glamour.", cat: "Luxury", theme: "theme-jimmychoo", philo: "Red Carpet Elegance", price: "₹50,000 - ₹1,30,000", tech: "Handcrafted Luxury", origin: "UK/Italy", link: "jimmychoo.com" },
+    { name: "Allbirds", tagline: "Effortless by Nature.", cat: "Everyday", theme: "theme-allbirds", philo: "Sustainable Comfort", price: "₹8,000 - ₹14,000", tech: "SweetFoam® Sugarcane", origin: "New Zealand/USA", link: "allbirds.com" },
+    { name: "Salomon", tagline: "Tomorrow is Yours.", cat: "Outdoor", theme: "theme-salomon", philo: "Mountain Performance", price: "₹9,000 - ₹22,000", tech: "Quicklace, Contagrip", origin: "France", link: "salomon.com" },
+    { name: "Campus", tagline: "Ab Har Manzil Paas.", cat: "Homegrown", theme: "theme-campus", philo: "Urban Street Style", price: "₹800 - ₹4,500", tech: "Yoga Max Insole", origin: "India", link: "campusshoes.com" },
+    { name: "Bacca Bucci", tagline: "Live Your Own Way.", cat: "Homegrown", theme: "theme-baccabucci", philo: "Bold & Vibrant Youth", price: "₹1,200 - ₹5,000", tech: "Eclectic Color Mesh", origin: "India", link: "baccabucci.com" },
+    { name: "Woodland", tagline: "Explore the Outdoors.", cat: "Homegrown", theme: "theme-outdoor", philo: "The Adventure Spirit", price: "₹3,500 - ₹12,000", tech: "Tough Nubuck Leather", origin: "India", link: "woodlandworldwide.com" },
+    { name: "Vans", tagline: "Off The Wall.", cat: "Everyday", theme: "theme-white", philo: "Skate Culture", price: "₹3,500 - ₹8,000", tech: "Waffle Outsole", origin: "USA", link: "vans.com" },
+    { name: "Converse", tagline: "Create Next.", cat: "Everyday", theme: "theme-white", philo: "Canvas Expression", price: "₹3,000 - ₹9,000", tech: "Vulcanized Rubber", origin: "USA", link: "converse.in" },
+    { name: "Crocs", tagline: "Come As You Are.", cat: "Everyday", theme: "theme-white", philo: "The Comfort Revolution", price: "₹2,500 - ₹7,000", tech: "Croslite Foam", origin: "USA", link: "crocs.in" }
+];
+
+function switchTab(id, btn) {
+    document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    document.querySelectorAll('section').forEach(s => s.classList.add('hidden'));
+    document.getElementById('tab-' + id).classList.remove('hidden');
+}
+
+function filterBrands(cat, btn) {
+    document.querySelectorAll('.sub-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    const grid = document.getElementById('brand-grid');
+    grid.innerHTML = '';
+    const filtered = cat === 'all' ? brands : brands.filter(b => b.cat === cat);
+    filtered.sort((a,b) => a.name.localeCompare(b.name)).forEach(b => {
+        grid.innerHTML += `<div class="brand-card" onclick="openBrand('${b.name}')"><h3>${b.name}</h3><small>${b.cat}</small></div>`;
+    });
+}
+
+function openBrand(name) {
+    const b = brands.find(x => x.name === name);
+    const view = document.getElementById('brand-view');
+    view.className = b.theme;
+    
+    document.getElementById('brand-portal-content').innerHTML = `
+        <div class="brand-content">
+            <div class="brand-header">
+                <h1>${b.name}</h1>
+                <p style="letter-spacing:5px; opacity:0.8; text-transform:uppercase; font-weight:700;">${b.tagline}</p>
+            </div>
+            <div class="info-grid">
+                <div class="info-lhs">
+                    <h3>The Stance</h3><p>${b.philo}</p>
+                    <h3>Manufacturing Origin</h3><p>${b.origin}</p>
+                    <h3>Core Technology</h3><p>${b.tech}</p>
+                </div>
+                <div class="info-rhs">
+                    <h3>Price Range Index</h3><p>${b.price}</p>
+                    <h3>Global Availability</h3><p>Active Retail & Authorized Digital Stores</p>
+                    <h3>Market Intelligence</h3><p>Verified Database Entry</p>
+                </div>
+            </div>
+            <div class="visit-site">
+                <h2><a href="https://${b.link}" target="_blank">VISIT OFFICIAL ${b.name.toUpperCase()} SITE →</a></h2>
+            </div>
+        </div>`;
+    view.style.display = 'block';
+    document.body.style.overflow = 'hidden';
+}
+
+function closeBrand() { 
+    document.getElementById('brand-view').style.display = 'none'; 
+    document.body.style.overflow = 'auto';
+}
+
+function initSelectors() {
+    ['sel-comp1', 'sel-comp2', 'sel-rev1', 'sel-rev2'].forEach(id => {
+        const el = document.getElementById(id);
+        el.innerHTML = '<option value="">Select Brand</option>';
+        brands.sort((a,b) => a.name.localeCompare(b.name)).forEach(b => el.innerHTML += `<option value="${b.name}">${b.name}</option>`);
+    });
+}
+
+function runComparison() {
+    const b1 = brands.find(x => x.name === document.getElementById('sel-comp1').value);
+    const b2 = brands.find(x => x.name === document.getElementById('sel-comp2').value);
+    if(b1) {
+        document.getElementById('prev1').innerHTML = `<h3>${b1.name}</h3>`;
+        document.getElementById('ph1').innerText = b1.philo; document.getElementById('or1').innerText = b1.origin;
+        document.getElementById('pr1').innerText = b1.price; document.getElementById('tk1').innerText = b1.tech;
+    }
+    if(b2) {
+        document.getElementById('prev2').innerHTML = `<h3>${b2.name}</h3>`;
+        document.getElementById('ph2').innerText = b2.philo; document.getElementById('or2').innerText = b2.origin;
+        document.getElementById('pr2').innerText = b2.price; document.getElementById('tk2').innerText = b2.tech;
+    }
+}
+
+function loadReviews(side) {
+    const list = document.getElementById('rev-list' + side);
+    list.innerHTML = `
+        <div class="google-rev">
+            <strong>Verified Buyer</strong> <span class="stars">★★★★★</span>
+            <p>"Outstanding quality and the color palette is exactly as advertised in the database."</p>
+        </div>
+        <div class="google-rev">
+            <strong>Shoe Enthusiast</strong> <span class="stars">★★★★☆</span>
+            <p>"Great performance, though the price point is on the premium side."</p>
+        </div>`;
+}
+
+initSelectors();
+filterBrands('all', document.querySelector('.sub-btn'));
+</script>
+</body>
+</html>

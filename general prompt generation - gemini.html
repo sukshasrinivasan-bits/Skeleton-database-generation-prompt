@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Intelligence Database | Alpha-System</title>
+    <style>
+        :root {
+            --bg-dark: #0f172a;
+            --surface: #1e293b;
+            --accent: #38bdf8;
+            --text-main: #f8fafc;
+            --text-dim: #94a3b8;
+            --transition: all 0.3s ease;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Inter', system-ui, sans-serif; }
+        
+        body { 
+            background: var(--bg-dark); 
+            color: var(--text-main);
+            overflow-x: hidden;
+            line-height: 1.6;
+        }
+
+        /* --- Navigation --- */
+        nav {
+            background: rgba(15, 23, 42, 0.9);
+            backdrop-filter: blur(10px);
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            border-bottom: 1px solid #334155;
+        }
+
+        .nav-links button {
+            background: transparent;
+            border: 1px solid transparent;
+            color: var(--text-dim);
+            padding: 0.5rem 1rem;
+            cursor: pointer;
+            transition: var(--transition);
+            font-weight: 600;
+        }
+
+        .nav-links button.active {
+            color: var(--accent);
+            border-bottom: 2px solid var(--accent);
+        }
+
+        /* --- Layout Modules --- */
+        .module { display: none; padding: 2rem; max-width: 1200px; margin: 0 auto; min-height: 80vh; }
+        .module.active { display: block; }
+
+        /* Module A: Directory */
+        .controls { margin-bottom: 2rem; display: flex; gap: 1rem; align-items: center; }
+        select, textarea {
+            background: var(--surface);
+            color: white;
+            border: 1px solid #334155;
+            padding: 0.5rem;
+            border-radius: 4px;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .card {
+            background: var(--surface);
+            padding: 1.5rem;
+            border-radius: 8px;
+            cursor: pointer;
+            border: 1px solid #334155;
+            transition: var(--transition);
+        }
+
+        .card:hover { transform: translateY(-5px); border-color: var(--accent); }
+        .card h3 { color: var(--accent); margin-bottom: 0.5rem; }
+        .card .tag { font-size: 0.75rem; background: #0ea5e9; padding: 2px 8px; border-radius: 10px; }
+
+        /* Module B: Cross-Reference */
+        .compare-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; margin-top: 2rem; }
+        table { width: 100%; border-collapse: collapse; background: var(--surface); }
+        th, td { padding: 1rem; text-align: left; border-bottom: 1px solid #334155; }
+        th { color: var(--accent); }
+
+        /* Module C: Review Log */
+        .log-container { display: grid; grid-template-columns: 1fr 2fr; gap: 2rem; }
+        .feed { height: 500px; overflow-y: auto; background: #0f172a; padding: 1rem; border-radius: 8px; }
+        .feed-item { margin-bottom: 1rem; padding: 1rem; border-left: 3px solid var(--accent); background: #1e293b; }
+        textarea { width: 100%; height: 400px; padding: 1.5rem; font-family: monospace; }
+
+        /* --- Deep Dive Modal --- */
+        #modalOverlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.85);
+            display: none; align-items: center; justify-content: center; z-index: 1000;
+            backdrop-filter: blur(5px);
+        }
+
+        .modal-content {
+            background: var(--modal-bg, #1e293b);
+            color: var(--modal-text, white);
+            width: 90%; max-width: 800px;
+            padding: 2.5rem; border-radius: 12px;
+            border: 2px solid var(--modal-accent, var(--accent));
+            position: relative;
+        }
+
+        .modal-close { position: absolute; top: 1rem; right: 1rem; cursor: pointer; font-size: 1.5rem; }
+        
+        .modal-grid { 
+            display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; margin: 2rem 0;
+            border-top: 1px solid rgba(255,255,255,0.1); padding-top: 1.5rem;
+        }
+
+        .cta-btn {
+            display: block; width: fit-content; margin: 0 auto;
+            padding: 1rem 2.5rem; background: var(--modal-accent, var(--accent));
+            color: #000; text-decoration: none; font-weight: bold; border-radius: 4px;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .compare-grid, .log-container, .modal-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+    <nav>
+        <div class="logo"><strong>INTELLIGENCE</strong>.DB</div>
+        <div class="nav-links">
+            <button onclick="showModule('directory')" id="btn-directory" class="active">Directory</button>
+            <button onclick="showModule('compare')" id="btn-compare">Cross-Ref</button>
+            <button onclick="showModule('logs')" id="btn-logs">Review Logs</button>
+        </div>
+    </nav>
+
+    <section id="directory" class="module active">
+        <div class="controls">
+            <label>Filter Category:</label>
+            <select id="filterCategory" onchange="renderDirectory()">
+                <option value="All">All Entities</option>
+            </select>
+        </div>
+        <div id="directoryGrid" class="grid"></div>
+    </section>
+
+    <section id="compare" class="module">
+        <h2>Entity Comparison Engine</h2>
+        <div class="controls" style="margin-top: 1rem;">
+            <select id="comp1" onchange="compareEntities()"></select>
+            <span>VS</span>
+            <select id="comp2" onchange="compareEntities()"></select>
+        </div>
+        <div id="comparisonTable" class="compare-grid">
+            </div>
+    </section>
+
+    <section id="logs" class="module">
+        <div class="log-container">
+            <div class="feed" id="feedList">
+                <h3>Intelligence Feed</h3>
+                <div class="feed-item"><em>System online... 2026 Ready.</em></div>
+            </div>
+            <div class="editor">
+                <h3>Session Research Notes</h3>
+                <textarea id="sessionNotes" placeholder="Begin cross-referencing observations..."></textarea>
+            </div>
+        </div>
+    </section>
+
+    <div id="modalOverlay" onclick="closeModal(event)">
+        <div class="modal-content" id="modalBody" onclick="event.stopPropagation()">
+            <span class="modal-close" onclick="closeModal()">×</span>
+            <div id="modalData"></div>
+        </div>
+    </div>
+
+    <script>
+        /** * DATA STRUCTURE (The Brain)
+         */
+        const DATABASE = [
+            {
+                id: "ai-001",
+                title: "Neural Prime",
+                tagline: "Global NLP Architecture",
+                category: "Artificial Intelligence",
+                themeClass: { bg: "#0f172a", text: "#f8fafc", accent: "#38bdf8" },
+                link: "https://example.com/neural",
+                dataPoints: { p1: "98.4% Accuracy", p2: "175B Params", p3: "Real-time", p4: "Edge Capable", p5: "High", p6: "Active" }
+            },
+            {
+                id: "qu-002",
+                title: "Quantum Flux",
+                tagline: "Sub-zero Processor Unit",
+                category: "Hardware",
+                themeClass: { bg: "#1e1b4b", text: "#e0e7ff", accent: "#818cf8" },
+                link: "https://example.com/quantum",
+                dataPoints: { p1: "54 Qubits", p2: "Cryo-cooled", p3: "Proprietary", p4: "Experimental", p5: "Ultra", p6: "Restricted" }
+            },
+            {
+                id: "cy-003",
+                title: "Aegis Shield",
+                tagline: "Encryption Protocol v4",
+                category: "Cybersecurity",
+                themeClass: { bg: "#064e3b", text: "#ecfdf5", accent: "#34d399" },
+                link: "https://example.com/aegis",
+                dataPoints: { p1: "AES-512", p2: "Post-Quantum", p3: "Open Source", p4: "Military Grade", p5: "Medium", p6: "Stable" }
+            },
+            {
+                id: "ro-004",
+                title: "Titan Mech",
+                tagline: "Industrial Automation Unit",
+                category: "Robotics",
+                themeClass: { bg: "#451a03", text: "#fff7ed", accent: "#fb923c" },
+                link: "https://example.com/titan",
+                dataPoints: { p1: "Hydraulic", p2: "2 Ton Lift", p3: "Li-Ion Gen 2", p4: "Autonomous", p5: "Extreme", p6: "Operational" }
+            }
+        ];
+
+        /**
+         * INITIALIZATION & ROUTING
+         */
+        function init() {
+            populateFilters();
+            renderDirectory();
+            populateComparisonSelects();
+            renderComparison();
+            loadMockFeed();
+        }
+
+        function showModule(moduleId) {
+            document.querySelectorAll('.module').forEach(m => m.classList.remove('active'));
+            document.querySelectorAll('.nav-links button').forEach(b => b.classList.remove('active'));
+            
+            document.getElementById(moduleId).classList.add('active');
+            document.getElementById(`btn-${moduleId}`).classList.add('active');
+        }
+
+        /**
+         * MODULE A: DIRECTORY LOGIC
+         */
+        function populateFilters() {
+            const select = document.getElementById('filterCategory');
+            const categories = [...new Set(DATABASE.map(item => item.category))];
+            categories.forEach(cat => {
+                const opt = document.createElement('option');
+                opt.value = cat;
+                opt.textContent = cat;
+                select.appendChild(opt);
+            });
+        }
+
+        function renderDirectory() {
+            const grid = document.getElementById('directoryGrid');
+            const filter = document.getElementById('filterCategory').value;
+            grid.innerHTML = '';
+
+            const items = filter === 'All' ? DATABASE : DATABASE.filter(i => i.category === filter);
+
+            items.forEach(item => {
+                const card = document.createElement('div');
+                card.className = 'card';
+                card.onclick = () => openModal(item.id);
+                card.innerHTML = `
+                    <span class="tag">${item.category}</span>
+                    <h3 style="margin-top: 10px">${item.title}</h3>
+                    <p style="color: var(--text-dim); font-size: 0.9rem">${item.tagline}</p>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        /**
+         * MODULE B: CROSS-REFERENCE LOGIC
+         */
+        function populateComparisonSelects() {
+            const s1 = document.getElementById('comp1');
+            const s2 = document.getElementById('comp2');
+            
+            DATABASE.forEach((item, idx) => {
+                const opt = `<option value="${item.id}">${item.title}</option>`;
+                s1.innerHTML += opt;
+                s2.innerHTML += opt;
+            });
+            s2.selectedIndex = 1;
+        }
+
+        function compareEntities() {
+            const e1 = DATABASE.find(i => i.id === document.getElementById('comp1').value);
+            const e2 = DATABASE.find(i => i.id === document.getElementById('comp2').value);
+            const container = document.getElementById('comparisonTable');
+
+            const generateCol = (entity) => `
+                <div class="card" style="border-top: 4px solid ${entity.themeClass.accent}">
+                    <h3>${entity.title}</h3>
+                    <p>${entity.category}</p>
+                    <table>
+                        <tr><td>Metric A</td><td>${entity.dataPoints.p1}</td></tr>
+                        <tr><td>Metric B</td><td>${entity.dataPoints.p2}</td></tr>
+                        <tr><td>Metric C</td><td>${entity.dataPoints.p3}</td></tr>
+                        <tr><td>Metric D</td><td>${entity.dataPoints.p4}</td></tr>
+                        <tr><td>Intensity</td><td>${entity.dataPoints.p5}</td></tr>
+                        <tr><td>Status</td><td>${entity.dataPoints.p6}</td></tr>
+                    </table>
+                </div>
+            `;
+
+            container.innerHTML = generateCol(e1) + generateCol(e2);
+        }
+
+        /**
+         * MODULE C: MOCK FEED
+         */
+        function loadMockFeed() {
+            const feed = document.getElementById('feedList');
+            const reviews = [
+                "User_88: Interface response time is exceptional.",
+                "Admin: Security patch applied to all modules.",
+                "Sensor_A: Data anomaly detected in Quantum Flux sector.",
+                "Sys_Log: Weekly database indexing complete."
+            ];
+            reviews.forEach(text => {
+                const div = document.createElement('div');
+                div.className = 'feed-item';
+                div.textContent = text;
+                feed.appendChild(div);
+            });
+        }
+
+        /**
+         * MODAL ENGINE (State Switcher)
+         */
+        function openModal(id) {
+            const item = DATABASE.find(i => i.id === id);
+            const modal = document.getElementById('modalOverlay');
+            const body = document.getElementById('modalData');
+            
+            // Dynamic Theming via CSS Variables
+            const content = document.querySelector('.modal-content');
+            content.style.setProperty('--modal-bg', item.themeClass.bg);
+            content.style.setProperty('--modal-text', item.themeClass.text);
+            content.style.setProperty('--modal-accent', item.themeClass.accent);
+
+            body.innerHTML = `
+                <h1>${item.title}</h1>
+                <p style="opacity: 0.8">${item.tagline}</p>
+                
+                <div class="modal-grid">
+                    <div>
+                        <h4 style="color: var(--modal-accent)">Technical Specs</h4>
+                        <p><strong>Primary:</strong> ${item.dataPoints.p1}</p>
+                        <p><strong>Secondary:</strong> ${item.dataPoints.p2}</p>
+                        <p><strong>Architecture:</strong> ${item.dataPoints.p3}</p>
+                    </div>
+                    <div>
+                        <h4 style="color: var(--modal-accent)">Intelligence Context</h4>
+                        <p><strong>Deployment:</strong> ${item.dataPoints.p4}</p>
+                        <p><strong>Threat Level:</strong> ${item.dataPoints.p5}</p>
+                        <p><strong>Current Status:</strong> ${item.dataPoints.p6}</p>
+                    </div>
+                </div>
+
+                <a href="${item.link}" target="_blank" class="cta-btn">Access Secure Files</a>
+            `;
+
+            modal.style.display = 'flex';
+            document.body.style.overflow = 'hidden'; // Prevent scroll
+        }
+
+        function closeModal() {
+            document.getElementById('modalOverlay').style.display = 'none';
+            document.body.style.overflow = 'auto';
+        }
+
+        // Boot system
+        init();
+    </script>
+</body>
+</html>

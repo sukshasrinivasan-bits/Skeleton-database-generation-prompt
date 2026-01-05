@@ -1,0 +1,52 @@
+Universal prompt for gemini, gpt and claude:
+
+
+Role: You are a Senior Systems Architect and Full-Stack Developer.
+
+Task: Build a high-performance, single-file "Intelligence Database" application using HTML, CSS, and Vanilla JavaScript. The focus is 100% on functionality, data cross-referencing, and dynamic UI states.
+
+1. Core Functional Architecture: The app must be a Single Page Application (SPA) with three functional modules controlled by a persistent navigation menu:
+
+Module A (The Directory): A dynamic grid generator. It must pull data from a central JSON array to create clickable "Entity Cards." It must include a functional filtering system based on a "Category" key.
+
+Module B (Cross-Reference Engine): A logic-driven comparison tool. Include two dropdown menus populated from the central database. When two items are selected, a table must populate to show side-by-side factual comparisons of their data points.
+
+Module C (Review & Research Log): A dual-pane interface showing secondary data (like mock user feedback) and a large, functional <textarea> for persistent session notes.
+
+2. The Immersive Modal Engine (State Switcher): The application must feature a "Deep Dive" modal triggered by clicking any directory card. Its functionality must include:
+
+Dynamic Theming: The modal's CSS (background, text color, and borders) must change programmatically based on a themeID or colorCode stored in the object for that specific entry.
+
+Data Mapping: The modal must map at least 6 unique data points from the selected object into a structured layout (e.g., Specs on the left, Market Data on the right).
+
+Dynamic CTA: A centered link at the bottom that pulls a unique URL from the selected object.
+
+3. The Data Structure (The "Brain"): All content must be stored in a Central JavaScript Array of Objects. The skeleton of each object must look like this:
+
+JavaScript
+
+{
+  id: "unique-id",
+  title: "Name of Entity",
+  tagline: "Primary Description",
+  category: "Group Name",
+  themeClass: "css-theme-name",
+  link: "officiallink.com",
+  dataPoints: {
+    p1: "Data Value 1",
+    p2: "Data Value 2",
+    p3: "Data Value 3",
+    p4: "Data Value 4"
+  }
+}
+The app must be built so that if I add 100 more objects to this array, the Directory, Filter, and Comparison tools update automatically.
+
+4. Technical Execution Rules:
+
+Single File: Everything (HTML, CSS, JS) must be in one block of code.
+
+Vanilla Only: No frameworks (No React, No jQuery). Use standard DOM manipulation (document.getElementById, .map, .filter).
+
+State Management: Ensure the modal correctly hides/shows without refreshing the page and prevents background scrolling while active.
+
+Initialization: Provide a sample dataset of 5-10 entries to demonstrate that the filtering and comparison logic works perfectly.
